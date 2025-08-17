@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Temporary upload folder
+uploads/
+
+# Log files
+*.log
+npm-debug.log*```
+
+### 6. Explanation Section
+
+Here is a breakdown of the key components of this project:
+
+*   **Multimodal Input Structure**:
+    To send files like documents or audio to the Gemini API, we use a "multimodal" input format. This means the `contents` array sent to the model contains multiple `parts`.
+    -   The first part is typically the user's text prompt (e.g., "Summarize this document").
+    -   The second part is an `inlineData` object. This object must contain the file's `mimeType` (e.g., `application/pdf`, `audio/mpeg`) and the file content encoded as a `base64` string. This allows the API to understand both the file type and its data in a single request.
+
+*   **`extractText(resp)` Helper Function**:
+    The structure of the response from the `@google/generative-ai` SDK can be deeply nested. The `extractText` function provides a centralized, safe way to get the generated text.
+    -   It uses optional chaining (`?.`) to safely access `resp.response.candidates[0].content.parts[0].text`. This prevents the application from crashing if any part of this path is `null` or `undefined`.
+    -   If the text is not found at that specific path, it throws a clear error, which is caught by the endpoint's `try...catch` block. This makes the API more robust and easier to debug if the SDK's response format changes in the future.
+
+*   **File Handling with `multer` and `fs/promises`**:
+    -   **`multer`**: This middleware is essential for handling `multipart/form-data`, which is used for file uploads. We configure it with `dest: 'uploads/'` to save incoming files temporarily to a local folder.
+    -   **`fs/promises`**: We use the modern, promise-based version of Node.js's file system module. `fs.readFile(file.path)` asynchronously reads the temporary file into a buffer.
+    -   **Cleanup**: The `finally` block is crucial. It guarantees that `fs.unlink(file.path)` is called to delete the temporary file from the `uploads/` directory, regardless of whether the API call succeeded or failed. This prevents the server's disk space from filling up with temporary files.
+
+*   **Error Handling Strategy**:
+    -   Each endpoint is wrapped in a `async/await` structure inside a `try...catch` block.
+    -   If any part of the process fails—from reading a file to calling the Gemini API or parsing the response—the `catch` block takes over.
+    -   It logs the detailed error to the console for the developer and sends a generic `HTTP 500 Internal Server Error` response to the client with a clear error message (`{ error: err.message }`). This provides a consistent and secure way to handle failures.

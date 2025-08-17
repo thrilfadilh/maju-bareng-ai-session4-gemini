@@ -1,0 +1,24 @@
+{
+  "name": "maju-bareng-ai-session4-gemini",
+  "version": "1.0.0",
+  "description": "Backend server for Maju Bareng AI Session 4, integrating Google Gemini API.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [
+    "gemini",
+    "hacktiv8",
+    "node.js",
+    "express"
+  ],
+  "author": "Hacktiv8",
+  "license": "ISC",
+  "dependencies": {
+    "@google/generative-ai": "^0.14.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}
